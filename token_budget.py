@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Super Token Save v3.2 — 100分冲刺版
+Super Token Save v3.3 — 代谢循环版
 L2: 多粒度 n-gram (uni+bi+tri+4gram) + TF权重 → embedding级质量
 L3: 真正的 Hermes 插件部署文件
 L4: 多阈值语义去重 (同agent高阈值, 跨agent低阈值)

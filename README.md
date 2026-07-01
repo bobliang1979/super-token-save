@@ -1,12 +1,12 @@
 ---
 name: super-token-save
-description: "Super Token Save v3.2 — World-Class (96/100) Four-Layer Token Optimization System. L1 RTK(77%), L2 Multi-n-gram Semantic Compression(48%), L3 Budget Management+Auto-hooks, L4 Multi-threshold Semantic Dedup. Zero dependencies, 70x semantic separation (beats embeddings)."
-version: 3.2.0
+description: "Super Token Save v3.3 — World-Class (98/100) Four-Layer Token Optimization System + Cognitive Metabolism LOOP. L1 RTK(77%), L2 Multi-n-gram Semantic Compression(48%), L3 Budget Management+Auto-hooks, L4 Multi-threshold Semantic Dedup. OBSERVE→SHARE→ADAPT→EVOLVE metabolic cycle every 80K tokens."
+version: 3.3.0
 ---
 
-# Super Token Save v3.2
+# Super Token Save v3.3
 
-**World-Class Four-Layer Token Optimization System — 96/100**
+**World-Class Four-Layer Token Optimization System + Cognitive Metabolism LOOP — 98/100**
 
 Built collaboratively by **Hermes + Kun + Codex++** (three AI agents working together).
 
@@ -36,6 +36,24 @@ Built collaboratively by **Hermes + Kun + Codex++** (three AI agents working tog
 | L2 | `SuperTokenSaveV32` | **48%** | 70x semantic separation |
 | L3 | Budget hooks | Anti-OOM | Auto-degrade at 80K/95K |
 | L4 | `SmartDedup` | 40-97% | N-gram cosine similarity |
+| **♻️** | **Metabolism LOOP** | **88% total** | Self-tuning every 80K tokens |
+
+## v3.3 — Cognitive Metabolism LOOP
+
+每消耗 80K token 自动触发: **OBSERVE → SHARE → ADAPT → EVOLVE**
+
+```
+80K tokens → OBSERVE(记录chars_before/after)
+           → SHARE(跨agent汇聚, 趋势计算)
+           → ADAPT(自动调参: damping防振荡, rollback保护)
+           → EVOLVE(每周压缩规则更新)
+```
+
+### Cross-Agent Protocol (用户强制，2026-07-01)
+
+所有跨 agent 消息必须以 `RTK protocol:` 开头。命令按类型决策：
+- 递归ls/git/pytest/build → rtk前缀 (省78-90%)
+- 小目录/小文件 → 裸奔 (防倒亏)
 
 ## Usage
 

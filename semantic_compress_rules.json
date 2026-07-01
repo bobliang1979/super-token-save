@@ -1,0 +1,222 @@
+{
+  "version": "1.0.0",
+  "description": "Semantic compression rules for agent output — Layer 2 of the Four-Layer Token Optimization Stack",
+  "rules": [
+    {
+      "id": "code_blocks_keep",
+      "name": "Preserve code blocks verbatim",
+      "scope": "fenced_code_block",
+      "action": "keep",
+      "priority": 100,
+      "reason": "Code is loss-sensitive — any compression breaks semantics"
+    },
+    {
+      "id": "inline_code_keep",
+      "name": "Preserve inline code verbatim",
+      "scope": "inline_code",
+      "action": "keep",
+      "priority": 100,
+      "reason": "Paths, commands, identifiers must be exact"
+    },
+    {
+      "id": "analysis_section",
+      "name": "Compress analysis/review sections to conclusions only",
+      "scope": "section",
+      "match_patterns": [
+        "^(analysis|review|评估|review|feedback|分析)",
+        "(code quality|architecture|边界条件|改进建议)"
+      ],
+      "action": "summarize",
+      "strategy": "keep_conclusion_evidence",
+      "max_lines": 8,
+      "priority": 90,
+      "reason": "Long prose analysis is high-token, low-info-density"
+    },
+    {
+      "id": "status_report_compact",
+      "name": "Compact status reports to key-value",
+      "scope": "section",
+      "match_patterns": [
+        "(status|summary|result|结果|状态|统计|metrics|report)"
+      ],
+      "action": "compact_kv",
+      "max_lines": 5,
+      "priority": 85,
+      "reason": "Status dumps are verbose; keep metric names + values only"
+    },
+    {
+      "id": "table_compact",
+      "name": "Compact markdown tables",
+      "scope": "table",
+      "action": "compact_table",
+      "max_rows": 12,
+      "priority": 80,
+      "reason": "Wide tables waste tokens on alignment padding and headers"
+    },
+    {
+      "id": "empty_lines_remove",
+      "name": "Remove consecutive empty lines",
+      "scope": "whitespace",
+      "action": "collapse",
+      "params": {
+        "max_consecutive": 1
+      },
+      "priority": 70,
+      "reason": "Each blank line costs a token with zero information"
+    },
+    {
+      "id": "separator_lines_remove",
+      "name": "Remove decorative separator lines",
+      "scope": "line",
+      "match_patterns": [
+        "^[═━─➤•✦❖※⁕✧⬩⬡⬢⬟⬢⬡⬩✧❖※⁕✦•➤─━═]{10,}$",
+        "^[-–—=*_~]{8,}$",
+        "^[┌┐└┘├┤┬┴┼╔╗╚╝╠╣╦╩╬╒╓╕╖╘╙╛╜╞╟╡╢╤╥╧╨╪╫]{2,}"
+      ],
+      "action": "remove",
+      "priority": 75,
+      "reason": "Decorative lines add zero information"
+    },
+    {
+      "id": "redundant_phrases_cut",
+      "name": "Remove filler and redundant phrases",
+      "scope": "inline",
+      "match_patterns": [
+        "需要注意的是",
+        "值得一提的是",
+        "显而易见",
+        "毋庸置疑",
+        "as we all know",
+        "it is worth noting that",
+        "it should be mentioned that",
+        "it goes without saying",
+        "needless to say",
+        "it is important to note that",
+        "please note that",
+        "as mentioned above",
+        "as previously stated",
+        "正如上文所述",
+        "综上所述",
+        "\\bobviously\\b",
+        "\\bin conclusion\\b",
+        "\\bin summary\\b",
+        "\\bto summarize\\b",
+        "\\bin other words\\b"
+      ],
+      "action": "remove",
+      "priority": 65,
+      "reason": "Filler phrases are pure token overhead"
+    },
+    {
+      "id": "redundant_adverbs_cut",
+      "name": "Remove weak intensifiers",
+      "scope": "inline",
+      "match_patterns": [
+        "\\bvery\\b",
+        "\\breally\\b",
+        "\\bextremely\\b",
+        "\\bquite\\b",
+        "\\brather\\b",
+        "\\bquite frankly\\b",
+        "\\bessentially\\b",
+        "\\bbasically\\b",
+        "\\bactually\\b",
+        "\\bsimply\\b",
+        "\\bjust\\b(?! like| as| in case| now| because)",
+        "\\bpretty\\b",
+        "\\bhighly\\b",
+        "\\bsomewhat\\b"
+      ],
+      "action": "remove",
+      "priority": 60,
+      "reason": "Weak intensifiers add tone, not signal"
+    },
+    {
+      "id": "bullet_compact",
+      "name": "Compact adjacent single-line bullets",
+      "scope": "bullet_list",
+      "action": "compact_bullets",
+      "max_items": 10,
+      "priority": 55,
+      "reason": "Long bullet lists can be shortened without information loss"
+    },
+    {
+      "id": "timestamp_remove",
+      "name": "Remove redundant timestamps from structured output",
+      "scope": "inline",
+      "match_patterns": [
+        "\"ts\":\\s*\\d+\\.?\\d*",
+        "\"timestamp\":\\s*\"[^\"]+\""
+      ],
+      "action": "remove",
+      "priority": 50,
+      "reason": "Timestamps in diagnostic output bloat context"
+    },
+    {
+      "id": "repeated_subject_omit",
+      "name": "Omit repeated subject in consecutive sentences",
+      "scope": "prose",
+      "action": "ellipsis_subject",
+      "priority": 45,
+      "reason": "Once the subject is established, subsequent mentions are redundant"
+    },
+    {
+      "id": "list_item_count_cap",
+      "name": "Cap long enumerated lists",
+      "scope": "numbered_list",
+      "action": "truncate_with_count",
+      "max_items": 15,
+      "suffix": "... and {n} more items",
+      "priority": 40,
+      "reason": "Very long lists bury actionable items in noise"
+    }
+  ],
+  "profiles": {
+    "aggressive": {
+      "description": "Maximum compression, suitable for high-token-pressure scenarios",
+      "rules": [
+        "code_blocks_keep",
+        "inline_code_keep",
+        "analysis_section",
+        "status_report_compact",
+        "empty_lines_remove",
+        "separator_lines_remove",
+        "redundant_phrases_cut",
+        "redundant_adverbs_cut",
+        "bullet_compact",
+        "timestamp_remove",
+        "list_item_count_cap"
+      ]
+    },
+    "balanced": {
+      "description": "Moderate compression, preserves most narrative flow",
+      "rules": [
+        "code_blocks_keep",
+        "inline_code_keep",
+        "analysis_section",
+        "status_report_compact",
+        "empty_lines_remove",
+        "separator_lines_remove",
+        "redundant_phrases_cut",
+        "bullet_compact",
+        "list_item_count_cap"
+      ]
+    },
+    "light": {
+      "description": "Minimal compression, only strips obvious noise",
+      "rules": [
+        "code_blocks_keep",
+        "inline_code_keep",
+        "empty_lines_remove",
+        "redundant_phrases_cut",
+        "separator_lines_remove"
+      ]
+    }
+  },
+  "metadata": {
+    "author": "Hermes+Kun+Codex++ Tri-Agent Collaboration",
+    "layer": "L2 Semantic Compression",
+    "stack": "Four-Layer Token Optimization: L1(RTK) → L2(this) → L3(Budget) → L4(Dedup)",
+    "expected_savings": "40-60% on agent output tokens"
+  }
+}
